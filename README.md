@@ -1,13 +1,17 @@
-# SkillMe Groq Terminal Chatbot
+# StudyBuddy ? SkillMe AI Study Assistant
 
-A small Python chatbot for SkillMe Generative AI Engineering — Week 1. Choose a subject, ask one question at a time, and get an answer from Groq in the VS Code terminal. Each question is sent independently; the chatbot does not save conversation history.
+StudyBuddy is a small terminal chatbot for the SkillMe Generative AI Engineering internship. In Week 1, it answered independent questions with Groq. Week 2 adds conversation memory, study commands, and local save/load while keeping the original subject selection and error handling.
 
 ## Features
 
-- Python, DBMS, Machine Learning, or General subject selection
-- Subject-specific system instruction with each question
-- Repeated questions until `exit` or `quit`
-- Clear messages for missing keys, API errors, empty input, and empty responses
+- Choose Python, DBMS, Machine Learning, or General at startup
+- Ask normal questions and follow-ups using the retained conversation
+- `/explain <topic>` for a definition, explanation, example, and summary
+- `/quiz <topic>` for five numbered questions without immediate answers
+- `/save` and `/load` for one local conversation file (`conversation.json`)
+- `exit` or `quit` to stop; helpful messages for missing input and API errors
+
+StudyBuddy sends the system instruction and recent messages with every question. It keeps at most 10 non-system messages (five completed exchanges) and removes the oldest completed exchange as needed. Saving writes only the subject and messages. Loading restores the saved subject and validates the message structure. The conversation file is local and ignored by Git; do not put secrets or personal information in chat messages you plan to save.
 
 ## Technologies
 
@@ -18,31 +22,29 @@ A small Python chatbot for SkillMe Generative AI Engineering — Week 1. Choose 
 
 ## Get an API key
 
-Create a key in the [Groq console](https://console.groq.com/keys). Keep it private. Free-plan access and limits depend on your Groq account; check the limits shown in your console.
+Create a key in the [Groq console](https://console.groq.com/keys). Keep it private. Free-plan access and limits depend on your account.
 
 ## Setup and run
 
-Install Python 3 if needed. In the project folder, run these commands in the VS Code PowerShell terminal:
+In the project folder, use the VS Code PowerShell terminal:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Open `.env` and replace the placeholder with your key:
-
-```text
-GROQ_API_KEY=your_api_key_here
-```
-
-Then start the chatbot:
+Put your key in `.env` as `GROQ_API_KEY=your_api_key_here`, replacing the placeholder. If you already configured `.env` in Week 1, keep your existing file. Run:
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-The `.env` file is ignored by Git. Never commit it or show its key in screenshots, terminal output, or the demo video.
+Run the local behavior checks with:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
 ## Example interaction
 
@@ -55,15 +57,27 @@ Choose a subject:
 Enter 1-4: 1
 
 Subject: Python
-Ask a question, or enter "exit" or "quit" to stop.
+Ask a question, use /explain or /quiz, or enter "exit" or "quit".
 
-You: What is a Python list?
-Groq: A Python list is an ordered, mutable collection of items.
+You: /explain Python decorators
+StudyBuddy: [definition, explanation, example, and short summary]
 
+You: Can you explain that more simply?
+StudyBuddy: [simpler explanation using the earlier context]
+
+You: /quiz Python decorators
+StudyBuddy: [five numbered questions, without answers]
+
+You: /save
+Conversation saved to conversation.json.
 You: quit
 Goodbye.
 ```
 
+Use `/load` after starting the program again to restore that saved conversation and subject. If no save exists or its JSON is invalid, StudyBuddy shows a message and continues with the current conversation.
+
+`.env`, `conversation.json`, virtual environments, and Python cache files are ignored by Git. Do not show your API key or saved private conversations in a commit, screenshot, or demo video.
+
 ## Internship context
 
-SkillMe Generative AI Engineering — Week 1: make a real LLM API call from Python and build a simple terminal chatbot that answers one question at a time.
+SkillMe Generative AI Engineering ? Week 1: make a real LLM API call from Python and build a simple terminal chatbot. Week 2: add a consistent StudyBuddy prompt, bounded conversation memory, prompt templates, and local save/load.
